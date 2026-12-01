@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plenty of Fishes — India</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pond: #e8f6f1;        /* page water */
+      --ink: #0f3d3e;         /* deep teal text + result card */
+      --ink-soft: #4d7374;
+      --paper: #ffffff;
+      --line: #cfe6df;
+      --lotus: #f0558a;       /* matching fish, primary button */
+      --lotus-dark: #d63f75;
+      --marigold: #ffb627;    /* highlights */
+      --still: #2d6b6c;       /* unlit fish on the dark card */
+      --display: "Fredoka", ui-rounded, "Nunito", system-ui, sans-serif;
+      --body: "Nunito", ui-rounded, system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 32px 20px 48px;
+      background: var(--pond); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5;
+    }
+    .page { max-width: 960px; margin: 0 auto; }
+    header { margin-bottom: 28px; }
+    h1 { font-family: var(--display); font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 600; line-height: 1.15; margin: 0 0 8px; }
+    header p { margin: 0; color: var(--ink-soft); max-width: 52ch; }
+
+    .app { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 820px) { .app { grid-template-columns: 1fr; } }
+
+    /* ---------- Filters ---------- */
+    .filters { background: var(--paper); border-radius: 24px; padding: 26px; box-shadow: 0 10px 30px rgba(15,61,62,0.08); }
+    .filters h2, .result h2 { font-family: var(--display); font-size: 1.15rem; font-weight: 600; margin: 0 0 18px; }
+    .control { margin-bottom: 22px; }
+    .control-header { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; margin-bottom: 10px; }
+    .val { font-family: var(--display); color: var(--lotus-dark); font-weight: 600; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    button.opt {
+      font: inherit; font-weight: 700; color: var(--ink); background: var(--pond);
+      border: 2px solid transparent; border-radius: 999px; padding: 9px 18px; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    button.opt:hover { border-color: var(--line); }
+    button.opt:active { transform: scale(0.96); }
+    button.opt.active { background: var(--ink); color: #fff; }
+
+    .slider-row { display: grid; grid-template-columns: 3.2em 1fr; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--ink-soft); }
+    .slider-row + .slider-row { margin-top: 6px; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 8px; border-radius: 999px; background: var(--line); outline: none; cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; background: var(--lotus);
+      border: 4px solid #fff; box-shadow: 0 2px 6px rgba(15,61,62,0.3); transition: transform 0.15s;
+    }
+    input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--lotus); border: 4px solid #fff; box-shadow: 0 2px 6px rgba(15,61,62,0.3); }
+    input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.12); }
+    button:focus-visible, input:focus-visible { outline: 3px solid var(--marigold); outline-offset: 3px; }
+
+    .actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 8px; }
+    button.primary {
+      font: inherit; font-family: var(--display); font-weight: 600; font-size: 1.1rem; color: #fff; background: var(--lotus);
+      border: none; border-radius: 16px; padding: 15px; cursor: pointer; box-shadow: 0 6px 0 var(--lotus-dark);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    button.primary:hover { transform: translateY(-1px); box-shadow: 0 7px 0 var(--lotus-dark); }
+    button.primary:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--lotus-dark); }
+    button.primary:disabled { opacity: 0.7; cursor: wait; transform: translateY(4px); box-shadow: 0 2px 0 var(--lotus-dark); }
+    button.ghost { font: inherit; font-weight: 700; color: var(--ink-soft); background: transparent; border: 2px solid var(--line); border-radius: 16px; padding: 0 18px; cursor: pointer; transition: 0.15s; }
+    button.ghost:hover { color: var(--ink); border-color: var(--ink-soft); }
+    .hint { margin: 16px 0 0; min-height: 1.4em; font-size: 0.9rem; color: var(--ink-soft); text-align: center; }
+    .spinner { display: inline-block; width: 14px; height: 14px; border: 3px solid #fff; border-right-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: -2px; margin-right: 8px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---------- Result pond ---------- */
+    .result { background: var(--ink); color: #fff; border-radius: 24px; padding: 26px; box-shadow: 0 10px 30px rgba(15,61,62,0.25); position: sticky; top: 20px; transition: opacity 0.25s; }
+    @media (max-width: 820px) { .result { position: static; } }
+    .result.stale { opacity: 0.6; }
+    .result h2 { color: #bfe6e0; }
+    .big { font-family: var(--display); font-size: clamp(2.8rem, 8vw, 3.8rem); font-weight: 700; line-height: 1; margin: 0 0 8px; color: #fff; }
+    .result.idle .big { color: var(--still); }
+    .count-highlight { font-family: var(--display); font-size: 1.2rem; font-weight: 600; color: var(--marigold); margin: 0 0 4px; display: none; }
+    .count-highlight.show { display: block; }
+    .odds { margin: 0; color: #d8efe9; font-weight: 600; }
+    .verdict { margin: 14px 0 0; padding: 10px 14px; border-radius: 14px; background: rgba(255,182,39,0.16); color: var(--marigold); font-weight: 700; display: none; }
+    .verdict.show { display: block; }
+    .result.error .odds { color: #ffb3b3; }
+
+    .pond { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin-top: 22px; }
+    .fish { width: 100%; height: auto; color: var(--still); transition: color 0.3s; }
+    .fish.on { color: var(--lotus); animation: bob 2.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+    .fish.sliver { color: var(--marigold); animation: bob 1.6s ease-in-out infinite; }
+    @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    .pond-cap { margin: 12px 0 0; font-size: 0.85rem; color: #a9d4cb; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="fish" viewBox="0 0 32 20">
+      <path fill="currentColor" d="M2 10C6 3 15 1 22 6l7-5v18l-7-5C15 19 6 17 2 10z"/>
+      <circle cx="8" cy="8.5" r="1.5" fill="#0f3d3e"/>
+    </symbol>
+  </svg>
+
+  <div class="page">
+    <header>
+      <h1>Plenty of Fishes — India</h1>
+      <p>Tell us who you’re hoping to meet and we’ll estimate what share of adults in India fit, based on real age, height and income data.</p>
+    </header>
+
+    <div class="app">
+      <section class="filters" aria-label="Your preferences">
+        <h2>Who are you looking for?</h2>
+
+        <div class="control">
+          <div class="control-header"><span>Looking for</span></div>
+          <div class="pills" id="sexGroup">
+            <button class="opt active" data-val="2">Women</button>
+            <button class="opt" data-val="1">Men</button>
+          </div>
+        </div>
+
+        <div class="control">
+          <div class="control-header"><span>Marital status</span></div>
+          <div class="pills" id="maritalGroup">
+            <button class="opt active" data-val="1">Never married</button>
+            <button class="opt" data-val="2">All single</button>
+            <button class="opt" data-val="0">Any</button>
+          </div>
+        </div>
+
+        <div class="control">
+          <div class="control-header"><span>Age</span><span class="val" id="ageLabel">22 – 28 yrs</span></div>
+          <div class="slider-row"><label for="minAge">From</label><input type="range" id="minAge" min="18" max="60" value="22" /></div>
+          <div class="slider-row"><label for="maxAge">To</label><input type="range" id="maxAge" min="18" max="65" value="28" /></div>
+        </div>
+
+        <div class="control">
+          <div class="control-header"><label for="minHeight">At least this tall</label><span class="val" id="heightLabel">156 cm (5'1")</span></div>
+          <input type="range" id="minHeight" min="140" max="190" step="1" value="156" />
+        </div>
+
+        <div class="control">
+          <div class="control-header"><label for="minIncome">Earning at least</label><span class="val" id="incomeLabel">₹6 LPA</span></div>
+          <input type="range" id="minIncome" min="0" max="20" step="1" value="6" />
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="findBtn">Find matches</button>
+          <button class="ghost" id="resetBtn" type="button">Reset</button>
+        </div>
+        <p class="hint" id="hint"></p>
+      </section>
+
+      <section class="result idle" id="resultBox" aria-live="polite">
+        <h2>Your pond</h2>
+        <p class="big" id="pctDisplay">--%</p>
+        <p class="count-highlight" id="countDisplay"></p>
+        <p class="odds" id="oddsDisplay">Pick your preferences, then click “Find matches”.</p>
+        <p class="verdict" id="verdict"></p>
+        <div class="pond" id="pond" aria-hidden="true"></div>
+        <p class="pond-cap" id="pondCap">Each fish is 1 in 100 adults.</p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const INCOME_STEPS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 18, 20, 25, 30, 40, 50, 75, 100];
+    const DEFAULTS = { sex_code: 2, marital_code: 1, min_age: 22, max_age: 28, min_height_cm: 156, min_income_lpa: 6 };
+    let state = { ...DEFAULTS };
+    let hasResult = false;
+
+    const $ = (id) => document.getElementById(id);
+    const minAgeEl = $("minAge"), maxAgeEl = $("maxAge"), minHeightEl = $("minHeight"), minIncomeEl = $("minIncome");
+    const resultBox = $("resultBox"), pctEl = $("pctDisplay"), countEl = $("countDisplay"), oddsEl = $("oddsDisplay"), verdictEl = $("verdict");
+    const findBtn = $("findBtn"), hintEl = $("hint"), pondEl = $("pond");
+
+    // 100 fish = 100 adults
+    for (let i = 0; i < 100; i++) {
+      const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      s.setAttribute("class", "fish");
+      s.setAttribute("viewBox", "0 0 32 20");
+      s.style.setProperty("--d", `${(i % 10) * 0.12}s`);
+      s.innerHTML = '<use href="#fish"/>';
+      pondEl.appendChild(s);
+    }
+
+    function cmToFeet(cm) {
+      const totalIn = Math.round(cm / 2.54);
+      return `${Math.floor(totalIn / 12)}'${totalIn % 12}"`;
+    }
+
+    function formatIndianCount(num) {
+      if (num >= 10_000_000) return `${(num / 10_000_000).toFixed(2)} Crore (${num.toLocaleString("en-IN")})`;
+      if (num >= 100_000) return `${(num / 100_000).toFixed(2)} Lakh (${num.toLocaleString("en-IN")})`;
+      return num.toLocaleString("en-IN");
+    }
+
+    function markStale() {
+      if (!hasResult) return;
+      resultBox.classList.add("stale");
+      hintEl.textContent = "Your preferences changed — click “Find matches” to refresh.";
+    }
+
+    function bindGroup(id, key) {
+      $(id).addEventListener("click", (e) => {
+        if (!e.target.classList.contains("opt")) return;
+        document.querySelectorAll(`#${id} .opt`).forEach(b => b.classList.remove("active"));
+        e.target.classList.add("active");
+        state[key] = Number(e.target.dataset.val);
+        markStale();
+      });
+    }
+    bindGroup("sexGroup", "sex_code");
+    bindGroup("maritalGroup", "marital_code");
+
+    function syncSliders() {
+      if (Number(minAgeEl.value) > Number(maxAgeEl.value)) maxAgeEl.value = minAgeEl.value;
+      state.min_age = Number(minAgeEl.value);
+      state.max_age = Number(maxAgeEl.value);
+      state.min_height_cm = Number(minHeightEl.value);
+      state.min_income_lpa = INCOME_STEPS[Number(minIncomeEl.value)];
+      $("ageLabel").textContent = `${state.min_age} – ${state.max_age} yrs`;
+      $("heightLabel").textContent = `${state.min_height_cm} cm (${cmToFeet(state.min_height_cm)})`;
+      $("incomeLabel").textContent = state.min_income_lpa === 0 ? "Any (₹0+)" : `₹${state.min_income_lpa} LPA`;
+      markStale();
+    }
+    [minAgeEl, maxAgeEl, minHeightEl, minIncomeEl].forEach(el => el.addEventListener("input", syncSliders));
+
+    const formatPct = (p) => (p < 0.01 ? `${p.toFixed(4)}%` : `${p.toFixed(2)}%`);
+
+    function animatePct(target) {
+      const start = performance.now(), dur = 700;
+      (function frame(now) {
+        const t = Math.min(1, (now - start) / dur);
+        pctEl.textContent = formatPct(target * (1 - Math.pow(1 - t, 3)));
+        if (t < 1) requestAnimationFrame(frame); else pctEl.textContent = formatPct(target);
+      })(start);
+    }
+
+    function verdictFor(p) {
+      if (p >= 10) return "Plenty of fish in this pond.";
+      if (p >= 1) return "A good-sized school — lots of people fit.";
+      if (p >= 0.1) return "A small, special school.";
+      return "A rare catch. Loosening one filter will widen the pond.";
+    }
+
+    function paintPond(pct) {
+      const fish = pondEl.children;
+      const whole = pct >= 100 ? 100 : Math.round(pct);
+      const sliver = pct > 0 && whole < 1;
+      for (let i = 0; i < fish.length; i++) {
+        fish[i].classList.toggle("on", i < whole);
+        fish[i].classList.toggle("sliver", sliver && i === 0);
+      }
+      $("pondCap").textContent = sliver
+        ? "Each fish is 1 in 100 adults. Your match is only a sliver of one."
+        : "Each fish is 1 in 100 adults. The pink ones match you.";
+    }
+
+    async function findMatches() {
+      findBtn.disabled = true;
+      findBtn.innerHTML = '<span class="spinner"></span>Searching';
+      hintEl.textContent = "";
+      resultBox.classList.remove("error");
+      try {
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+        if (!res.ok) throw new Error(`Server returned ${res.status}`);
+        const data = await res.json();
+        const pct = data.target_pct;
+        const who = state.sex_code === 2 ? "women" : "men";
+
+        hasResult = true;
+        resultBox.classList.remove("idle", "stale");
+        animatePct(pct);
+
+        countEl.textContent = `~${formatIndianCount(data.matching_people)} ${who}`;
+        countEl.classList.add("show");
+
+        oddsEl.textContent = data.one_in_x
+          ? `Roughly 1 in ${data.one_in_x.toLocaleString("en-IN")} adult ${who} in India`
+          : `Fewer than 1 in 1,000,000 adult ${who} in India`;
+        verdictEl.textContent = verdictFor(pct);
+        verdictEl.classList.add("show");
+        paintPond(pct);
+        if (window.innerWidth <= 820) resultBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } catch (err) {
+        hasResult = false;
+        resultBox.classList.remove("idle", "stale");
+        resultBox.classList.add("error");
+        pctEl.textContent = "--%";
+        countEl.classList.remove("show");
+        oddsEl.textContent = "We couldn’t reach the model. Check that the server is running, then try again.";
+        verdictEl.classList.remove("show");
+        paintPond(0);
+      } finally {
+        findBtn.disabled = false;
+        findBtn.textContent = "Find matches";
+      }
+    }
+    findBtn.addEventListener("click", findMatches);
+
+    $("resetBtn").addEventListener("click", () => {
+      state = { ...DEFAULTS };
+      minAgeEl.value = DEFAULTS.min_age; maxAgeEl.value = DEFAULTS.max_age;
+      minHeightEl.value = DEFAULTS.min_height_cm;
+      minIncomeEl.value = INCOME_STEPS.indexOf(DEFAULTS.min_income_lpa);
+      for (const [id, key] of [["sexGroup", "sex_code"], ["maritalGroup", "marital_code"]]) {
+        document.querySelectorAll(`#${id} .opt`).forEach(b => b.classList.toggle("active", Number(b.dataset.val) === DEFAULTS[key]));
+      }
+      hasResult = false;
+      resultBox.className = "result idle";
+      pctEl.textContent = "--%";
+      countEl.classList.remove("show");
+      oddsEl.textContent = "Pick your preferences, then click “Find matches”.";
+      verdictEl.classList.remove("show");
+      paintPond(0);
+      $("pondCap").textContent = "Each fish is 1 in 100 adults.";
+      hintEl.textContent = "";
+      syncSliders();
+    });
+
+    syncSliders(); // labels only; no request until the button is clicked
+  </script>
+</body>
+</html>
